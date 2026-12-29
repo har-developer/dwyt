@@ -30,44 +30,31 @@ type Dict struct {
 	SystemdLabel         string
 	InstallDone          string
 	ErrInvalidInt        string
-	MenuStop             string
 	MenuStatus           string
 	MenuReport           string
 	MenuSettings         string
 	MenuQuit             string
 	StatusTracking       string
-	StatusBypassed       string
 	StatusLockedWord     string
 	StatusLineWork       string
-	StatusLineBypassed   string
 	StatusLocked         string
 	ScheduleSummaryFmt   string
-	NotTrackingMsg       string
 	UsedLabel            string
-	LimitLabel           string
 	RemainingLabel       string
 	ResetAtLabel         string
-	AbortsLabel          string
 	BackHint             string
 	EnterHint            string
 	RemainingNotifySub   string
 	ScheduleNotifyBody   string
 	LockStartNotify      string
 	ScheduleLockNotify   string
-	ExitBlockedTitle     string
-	ExitConfirm1         string
-	ExitConfirm2         string
-	ExitConfirm3         string
 	YesLabel             string
 	NoLabel              string
 	CancelledLabel       string
 	ExitTypePrompt       string
-	ExitReasonPrompt     string
-	MinCharsErr          string
 	BrowserOpened        string
 	InvalidSpeedReset    string
 	ChallengeMismatch    string
-	WrongMathErr         string
 	ReportTitle          string
 	NoRecords            string
 	ReportSummaryFmt     string
@@ -114,44 +101,31 @@ var JA = Dict{
 	SystemdLabel:         "systemdユーザーサービスに登録する",
 	InstallDone:          "セットアップを完了しました。",
 	ErrInvalidInt:        "正の整数を入力してください",
-	MenuStop:             "本日のみ制限を強制解除",
 	MenuStatus:           "ステータス確認",
 	MenuReport:           "ログ・レポート",
 	MenuSettings:         "設定変更 (上限・時刻・通知)",
 	MenuQuit:             "TUIを閉じる (バックグラウンド計測継続)",
 	StatusTracking:       "自動計測中",
-	StatusBypassed:       "本日解除済み (計測継続)",
 	StatusLockedWord:     "ロック中",
 	StatusLineWork:       "状態: %s | 使用: %.1f / %d 分 (残り %s)",
-	StatusLineBypassed:   "状態: %s | 本日使用: %.1f 分",
 	StatusLocked:         "ロック中 | 解除予定: %s (残り %s)\n",
 	ScheduleSummaryFmt:   "禁止時間帯: %s〜%s (%s)\n",
-	NotTrackingMsg:       "現在制限解除済みまたはロック中です",
 	UsedLabel:            "本日使用",
-	LimitLabel:           "1日上限",
 	RemainingLabel:       "残り時間",
 	ResetAtLabel:         "リセット時刻",
-	AbortsLabel:          "解除試行",
 	BackHint:             "[q] 戻る",
 	EnterHint:            "[Enterで戻る]",
 	RemainingNotifySub:   "dwyt",
 	ScheduleNotifyBody:   "禁止時間帯 (%s) まであと %d 分です。",
 	LockStartNotify:      "本日の上限時間に達しました。端末をロックします。",
 	ScheduleLockNotify:   "禁止時間帯に入ったため端末をロックします。",
-	ExitBlockedTitle:     "制限解除確認",
-	ExitConfirm1:         "本日の使用上限を強制解除しますか？",
-	ExitConfirm2:         "再確認: 本当に本日の時間制限を解除しますか？",
-	ExitConfirm3:         "最終確認: 解除履歴が記録されます。続行しますか？",
 	YesLabel:             "はい",
 	NoLabel:              "いいえ",
 	CancelledLabel:       "キャンセルしました",
 	ExitTypePrompt:       "ブラウザに表示された文字列を手入力してください:",
-	ExitReasonPrompt:     "解除理由を入力してください (15文字以上):",
-	MinCharsErr:          "15文字以上で入力してください",
 	BrowserOpened:        "ブラウザで確認用ページを開きました: ",
 	InvalidSpeedReset:    "不自然な入力速度を検知しました。画像を再生成したのでブラウザを更新してください。",
 	ChallengeMismatch:    "文字列が一致しません。ブラウザを確認してやり直してください。",
-	WrongMathErr:         "計算結果が正しくありません",
 	ReportTitle:          "ログレポート",
 	NoRecords:            "記録がありません",
 	ReportSummaryFmt:     "直近7日: %.1f 分 (%.2f 時間) | 累計: %.1f 分\n\n",
@@ -212,44 +186,31 @@ var EN = Dict{
 	SystemdLabel:         "Enable systemd --user service",
 	InstallDone:          "Setup complete.",
 	ErrInvalidInt:        "please enter a positive integer",
-	MenuStop:             "Bypass limit for today",
 	MenuStatus:           "Status",
 	MenuReport:           "Report",
 	MenuSettings:         "Settings (limit / schedule / notify)",
 	MenuQuit:             "Exit TUI (Daemon keeps tracking)",
 	StatusTracking:       "TRACKING",
-	StatusBypassed:       "BYPASSED TODAY",
 	StatusLockedWord:     "LOCKED",
 	StatusLineWork:       "status: %s | used: %.1f / %d min (rem %s)",
-	StatusLineBypassed:   "status: %s | used today: %.1f min",
 	StatusLocked:         "LOCKED | unlocks at: %s (rem %s)\n",
 	ScheduleSummaryFmt:   "ban window: %s-%s (%s)\n",
-	NotTrackingMsg:       "limit is already bypassed or locked",
 	UsedLabel:            "used today",
-	LimitLabel:           "daily limit",
 	RemainingLabel:       "remaining",
 	ResetAtLabel:         "resets at",
-	AbortsLabel:          "attempts",
 	BackHint:             "[q] back",
 	EnterHint:            "[Enter]",
 	RemainingNotifySub:   "dwyt",
 	ScheduleNotifyBody:   "Restricted window (%s) begins in %d min.",
 	LockStartNotify:      "Daily limit reached. Locking terminal.",
 	ScheduleLockNotify:   "Restricted time window reached. Locking terminal.",
-	ExitBlockedTitle:     "Bypass Verification",
-	ExitConfirm1:         "Bypass today's daily limit?",
-	ExitConfirm2:         "Confirm again: bypass today's time restriction?",
-	ExitConfirm3:         "Final check: this will be logged. Proceed?",
 	YesLabel:             "Yes",
 	NoLabel:              "No",
 	CancelledLabel:       "cancelled",
 	ExitTypePrompt:       "Type the string shown in your browser:",
-	ExitReasonPrompt:     "Reason for bypass (min 15 chars):",
-	MinCharsErr:          "min 15 chars required",
 	BrowserOpened:        "opened in browser: ",
 	InvalidSpeedReset:    "invalid input speed detected. code regenerated — reload browser tab.",
 	ChallengeMismatch:    "mismatch. check the browser tab and try again.",
-	WrongMathErr:         "wrong answer",
 	ReportTitle:          "Log Report",
 	NoRecords:            "no records",
 	ReportSummaryFmt:     "7d: %.1f min (%.2f h) | all: %.1f min\n\n",

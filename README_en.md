@@ -18,7 +18,7 @@ sudo pacman -S --needed go wayland wayland-protocols base-devel
 2. Clone the repository and move into the directory.
 
 ```bash
-git clone https://github.com/har-developer/dwyt.git
+git clone https://github.com/<your-username>/dwyt.git
 cd dwyt
 ```
 
@@ -45,7 +45,6 @@ dwyt              # Launch TUI menu
 dwyt status       # Show today's usage, remaining time, and ban window
 dwyt report       # Show 7-day usage log and bar chart
 dwyt settings     # Modify daily limit, schedule, notifications, etc.
-dwyt stop         # Bypass today's limit (verification required)
 dwyt uninstall    # Uninstall dwyt (verification required)
 ```
 
@@ -59,7 +58,7 @@ Depending on your environment, install the following packages:
 sudo pacman -S --needed go wayland wayland-protocols base-devel noto-fonts-cjk
 ```
 
-**"About bypassing restrictions & uninstalling"**
+**"About changing limits & uninstalling"**
 
-* To prevent impulsive overrides, relaxing limits (`dwyt stop`, raising limits in `dwyt settings`, or `dwyt uninstall`) requires completing a verification flow, including typing a non-copyable challenge image opened in your browser.
-* While the lock screen is active, it cannot be dismissed until the scheduled reset time or the end of the restricted window.
+* To prevent impulsive overrides, relaxing limits (raising limits or changing ban hours in `dwyt settings`, or `dwyt uninstall`) requires completing a verification flow, including typing a non-copyable challenge image opened in your browser.
+* While locked, the screen cannot be dismissed until the scheduled reset time or the end of the restricted window.

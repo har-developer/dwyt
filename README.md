@@ -18,7 +18,7 @@ sudo pacman -S --needed go wayland wayland-protocols base-devel
 2. リポジトリをクローンしてフォルダへ移動します。
 
 ```bash
-git clone https://github.com/har-developer/dwyt.git
+git clone https://github.com/<あなたのユーザー名>/dwyt.git
 cd dwyt
 ```
 
@@ -45,7 +45,6 @@ dwyt              # TUIメニューを起動
 dwyt status       # 本日の使用時間・残り時間・禁止時間帯を表示
 dwyt report       # 過去7日間の使用ログ・グラフを表示
 dwyt settings     # 1日の上限時間・禁止時間帯・通知文面などを変更
-dwyt stop         # 本日のみ上限を強制解除（解除手続きが必要です）
 dwyt uninstall    # アンインストール（解除手続きが必要です）
 ```
 
@@ -59,7 +58,7 @@ dwyt uninstall    # アンインストール（解除手続きが必要です）
 sudo pacman -S --needed go wayland wayland-protocols base-devel noto-fonts-cjk
 ```
 
-**"制限解除やアンインストールについて"**
+**"制限変更やアンインストールについて"**
 
-* `dwyt` は衝動的な解除を防ぐため、稼働中に制限を緩める操作（`dwyt stop` / `dwyt settings` での上限引き上げ / `dwyt uninstall`）を行う際に、ブラウザで開くコピー不可画像の文字入力や待機時間などの確認手続きが必要になります。
-* ロック画面発動中は、設定された解除時刻（翌日のリセット時刻または禁止時間帯の終了時刻）になるまで解除できません。
+* `dwyt` は衝動的な解除を防ぐため、制限を緩める操作（`dwyt settings` での上限引き上げや禁止時間帯の変更 / `dwyt uninstall`）を行う際に、ブラウザで開くコピー不可画像の文字入力や待機時間などの確認手続きが必要になります。
+* 上限到達後や禁止時間帯中は、設定されたリセット時刻または禁止時間帯の終了時刻になるまで解除できません。

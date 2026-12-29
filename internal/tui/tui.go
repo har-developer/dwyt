@@ -5,12 +5,10 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
 
-	"dwyt/internal/challenge"
 	"dwyt/internal/config"
 	"dwyt/internal/i18n"
 	"dwyt/internal/installer"
@@ -48,7 +46,6 @@ func Run() {
 				huh.NewOption(dict.MenuStatus, "status"),
 				huh.NewOption(dict.MenuReport, "report"),
 				huh.NewOption(dict.MenuSettings, "settings"),
-				huh.NewOption(dict.MenuStop, "stop"),
 				huh.NewOption(dict.MenuQuit, "quit"),
 			).
 			Value(&choice).
@@ -73,8 +70,6 @@ func Run() {
 			} else {
 				time.Sleep(800 * time.Millisecond)
 			}
-		case "stop":
-			handleForceStop(cfg, dict)
 		case "quit":
 			return
 		}
@@ -82,16 +77,13 @@ func Run() {
 }
 
 func printMiniStatus(cfg *config.Config, st *storage.State, dict i18n.Dict) {
-	switch st.Status {
-	case storage.StatusBypassed:
-		fmt.Println(dimStyle.Render(fmt.Sprintf(dict.StatusLineBypassed, dict.StatusBypassed, st.ActiveSec/60.0)))
-	case storage.StatusLocked:
+	if st.Status == storage.StatusLocked {
 		rem := time.Until(st.LockEndAt).Round(time.Second)
 		if rem < 0 {
 			rem = 0
 		}
 		fmt.Println(dimStyle.Render(fmt.Sprintf(dict.StatusLocked, st.LockEndAt.Format("15:04:05"), rem)))
-	default:
+	} else {
 		rem := time.Duration(cfg.DailyLimitMinutes)*time.Minute - time.Duration(st.ActiveSec)*time.Second
 		if rem < 0 {
 			rem = 0
@@ -111,11 +103,6 @@ func printMiniStatus(cfg *config.Config, st *storage.State, dict i18n.Dict) {
 	}
 }
 
-func StopDirect(cfg *config.Config) {
-	signal.Ignore(syscall.SIGINT, syscall.SIGTERM)
-	handleForceStop(cfg, i18n.Get(cfg.Language))
-}
-
 func PrintStatus(cfg *config.Config) {
 	dict := i18n.Get(cfg.Language)
 	st, _ := storage.LoadState()
@@ -124,16 +111,13 @@ func PrintStatus(cfg *config.Config) {
 		unit = "分"
 	}
 
-	switch st.Status {
-	case storage.StatusBypassed:
-		fmt.Printf("%s | %s: %.1f %s\n", dict.StatusBypassed, dict.UsedLabel, st.ActiveSec/60.0, unit)
-	case storage.StatusLocked:
+	if st.Status == storage.StatusLocked {
 		rem := time.Until(st.LockEndAt).Round(time.Second)
 		if rem < 0 {
 			rem = 0
 		}
 		fmt.Printf(dict.StatusLocked, st.LockEndAt.Format("15:04:05"), rem)
-	default:
+	} else {
 		rem := time.Duration(cfg.DailyLimitMinutes)*time.Minute - time.Duration(st.ActiveSec)*time.Second
 		if rem < 0 {
 			rem = 0
@@ -162,90 +146,6 @@ func ensureDaemonRunning() {
 		cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 		_ = cmd.Start()
 	}
-}
-
-func handleForceStop(cfg *config.Config, dict i18n.Dict) {
-	st, _ := storage.LoadState()
-	if st.Status != storage.StatusTracking {
-		fmt.Println(dimStyle.Render("\n" + dict.NotTrackingMsg))
-		time.Sleep(1200 * time.Millisecond)
-		return
-	}
-
-	_ = storage.UpdateState(func(s *storage.State) error {
-		s.AbortAttempts++
-		return nil
-	})
-
-	fmt.Println("\n" + boldStyle.Render(dict.ExitBlockedTitle))
-
-	confirms := []string{dict.ExitConfirm1, dict.ExitConfirm2, dict.ExitConfirm3}
-	for _, msg := range confirms {
-		proceed := false
-		err := huh.NewConfirm().
-			Title(msg).
-			Affirmative(dict.YesLabel).
-			Negative(dict.NoLabel).
-			Value(&proceed).
-			WithTheme(monoTheme).
-			Run()
-		if err != nil || !proceed {
-			return
-		}
-	}
-
-	ok, retries := challenge.VerifyWithBrowser(36, dict.ExitTypePrompt, dict)
-	if retries > 0 {
-		_ = storage.UpdateState(func(s *storage.State) error {
-			s.AbortAttempts += retries
-			return nil
-		})
-	}
-	if !ok {
-		return
-	}
-
-	a, b := 37, 19
-	var ansStr string
-	err := huh.NewInput().
-		Title(fmt.Sprintf("%d * %d + 14 =", a, b)).
-		Value(&ansStr).
-		Validate(func(s string) error {
-			if strings.TrimSpace(s) != strconv.Itoa(a*b+14) {
-				return fmt.Errorf("%s", dict.WrongMathErr)
-			}
-			return nil
-		}).
-		WithTheme(monoTheme).
-		Run()
-	if err != nil {
-		return
-	}
-
-	reason := ""
-	err = huh.NewInput().
-		Title(dict.ExitReasonPrompt).
-		Value(&reason).
-		Validate(func(s string) error {
-			if len([]rune(strings.TrimSpace(s))) < 15 {
-				return fmt.Errorf("%s", dict.MinCharsErr)
-			}
-			return nil
-		}).
-		WithTheme(monoTheme).
-		Run()
-	if err != nil {
-		return
-	}
-
-	_ = storage.UpdateState(func(s *storage.State) error {
-		if s.Status != storage.StatusTracking {
-			return nil
-		}
-		s.Status = storage.StatusBypassed
-		s.BypassReason = strings.TrimSpace(reason)
-		return nil
-	})
 }
 
 type tickMsg time.Time
@@ -298,19 +198,16 @@ func (m statusModel) View() string {
 	}
 
 	statusWord := m.dict.StatusTracking
-	if st.Status == storage.StatusBypassed {
-		statusWord = m.dict.StatusBypassed
-	} else if st.Status == storage.StatusLocked {
+	if st.Status == storage.StatusLocked {
 		statusWord = m.dict.StatusLockedWord
 	}
 
 	return fmt.Sprintf(
-		"\n%-14s %s\n%-14s %.1f / %d %s\n%-14s %s\n%-14s %s\n%-14s %d\n\n%s\n\n%s\n",
+		"\n%-14s %s\n%-14s %.1f / %d %s\n%-14s %s\n%-14s %s\n\n%s\n\n%s\n",
 		"dwyt:", statusWord,
 		m.dict.UsedLabel+":", usedMin, cfg.DailyLimitMinutes, unit,
 		m.dict.RemainingLabel+":", boldStyle.Render(rem.Round(time.Second).String()),
 		m.dict.ResetAtLabel+":", nextReset.Format("01/02 15:04"),
-		m.dict.AbortsLabel+":", st.AbortAttempts,
 		m.prog.ViewAs(pct),
 		dimStyle.Render(m.dict.BackHint),
 	)
@@ -326,15 +223,11 @@ func PrintReport(cfg *config.Config) {
 	logs, _ := storage.ReadLogs()
 	st, _ := storage.LoadState()
 
-	// 今日の現在進行中データもリアルタイムに合算表示する
 	if st.CurrentDay != "" && st.ActiveSec > 0 {
 		logs = append(logs, storage.LogEntry{
-			Day:           st.CurrentDay,
-			SavedAt:       time.Now(),
-			DurationMin:   st.ActiveSec / 60.0,
-			Bypassed:      st.Status == storage.StatusBypassed,
-			AbortAttempts: st.AbortAttempts,
-			AbortReason:   st.BypassReason,
+			Day:         st.CurrentDay,
+			SavedAt:     time.Now(),
+			DurationMin: st.ActiveSec / 60.0,
 		})
 	}
 	renderReport(cfg, logs)
@@ -441,12 +334,6 @@ func renderReport(cfg *config.Config, logs []storage.LogEntry) {
 		if day == "" && !l.SavedAt.IsZero() {
 			day = l.SavedAt.Format("2006-01-02")
 		}
-		if l.AbortReason != "" {
-			fmt.Printf("%s  %5.1f %s  %s\n",
-				day, l.DurationMin, unit, dimStyle.Render(l.AbortReason))
-		} else {
-			fmt.Printf("%s  %5.1f %s\n",
-				day, l.DurationMin, unit)
-		}
+		fmt.Printf("%s  %5.1f %s\n", day, l.DurationMin, unit)
 	}
 }

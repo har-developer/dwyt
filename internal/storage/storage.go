@@ -16,7 +16,6 @@ type Status string
 const (
 	StatusTracking Status = "tracking"
 	StatusLocked   Status = "locked"
-	StatusBypassed Status = "bypassed"
 )
 
 type State struct {
@@ -25,18 +24,13 @@ type State struct {
 	ActiveSec       float64   `json:"active_sec"`
 	LastTick        time.Time `json:"last_tick"`
 	LockEndAt       time.Time `json:"lock_end_at"`
-	AbortAttempts   int       `json:"abort_attempts"`
 	LastNotifiedMin int       `json:"last_notified_min"`
-	BypassReason    string    `json:"bypass_reason,omitempty"`
 }
 
 type LogEntry struct {
-	Day           string    `json:"day"`
-	SavedAt       time.Time `json:"saved_at"`
-	DurationMin   float64   `json:"duration_min"`
-	Bypassed      bool      `json:"bypassed"`
-	AbortAttempts int       `json:"abort_attempts"`
-	AbortReason   string    `json:"abort_reason,omitempty"`
+	Day         string    `json:"day"`
+	SavedAt     time.Time `json:"saved_at"`
+	DurationMin float64   `json:"duration_min"`
 }
 
 func StatePath() string {

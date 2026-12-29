@@ -59,16 +59,12 @@ func Run() {
 			now := time.Now().In(loc)
 			today := config.LogicalDay(now, cfg.ResetTime)
 
-			// 日付（リセット時刻）を跨いだら、前日分を履歴に確定保存して新日を0から開始
 			if st.CurrentDay != "" && st.CurrentDay != today {
 				if st.ActiveSec > 0 {
 					rolledOverEntry = &storage.LogEntry{
-						Day:           st.CurrentDay,
-						SavedAt:       now,
-						DurationMin:   st.ActiveSec / 60.0,
-						Bypassed:      st.Status == storage.StatusBypassed,
-						AbortAttempts: st.AbortAttempts,
-						AbortReason:   st.BypassReason,
+						Day:         st.CurrentDay,
+						SavedAt:     now,
+						DurationMin: st.ActiveSec / 60.0,
 					}
 				}
 				st.Status = storage.StatusTracking
@@ -76,20 +72,17 @@ func Run() {
 				st.ActiveSec = 0
 				st.LastTick = now
 				st.LockEndAt = time.Time{}
-				st.AbortAttempts = 0
 				st.LastNotifiedMin = -1
-				st.BypassReason = ""
 				lastSchedNotifyMin = -1
 			}
 
 			if st.CurrentDay == "" {
 				st.CurrentDay = today
 			}
-			if st.Status != storage.StatusTracking && st.Status != storage.StatusLocked && st.Status != storage.StatusBypassed {
+			if st.Status != storage.StatusTracking && st.Status != storage.StatusLocked {
 				st.Status = storage.StatusTracking
 			}
 
-			// 起動中は自動で稼働秒数を積算（スリープ等の5秒以上の空白は加算しない）
 			if !st.LastTick.IsZero() && st.Status != storage.StatusLocked {
 				dt := now.Sub(st.LastTick)
 				if dt > 0 && dt <= 5*time.Second {
@@ -157,7 +150,6 @@ func Run() {
 				}
 
 			case storage.StatusLocked:
-				// 上限超過状態ならロック解除予定をリセット時刻までに保つ
 				if st.ActiveSec >= limitSec {
 					nextReset := config.NextResetTime(now, cfg.ResetTime)
 					if st.LockEndAt.IsZero() || nextReset.After(st.LockEndAt) {
@@ -174,9 +166,6 @@ func Run() {
 				} else {
 					shouldLock = true
 				}
-
-			case storage.StatusBypassed:
-				// 今日のみ制限解除済み（計測自体は継続、ロックはしない）
 			}
 
 			return nil
@@ -199,7 +188,6 @@ func Run() {
 	}
 }
 
-// buildDisplayEnv は再起動直後など systemd --user 環境変数に DISPLAY/WAYLAND_DISPLAY が無い場合でも自動補完する
 func buildDisplayEnv() []string {
 	env := os.Environ()
 	hasDisplay := os.Getenv("DISPLAY") != ""

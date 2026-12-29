@@ -39,10 +39,6 @@ func main() {
 			}
 			return
 
-		case "stop":
-			tui.StopDirect(cfg)
-			return
-
 		case "install":
 			if err := installer.Run(); err != nil {
 				fmt.Fprintf(os.Stderr, "error: %v\n", err)
@@ -95,7 +91,6 @@ usage:
   dwyt status           show current usage & remaining time
   dwyt report           show usage log report
   dwyt settings         modify daily limit / schedule / notifications
-  dwyt stop             bypass today's limit (verification required)
   dwyt install          run setup & enable systemd daemon
   dwyt uninstall        remove dwyt (verification required)
 `)
