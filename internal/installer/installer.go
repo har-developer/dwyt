@@ -31,12 +31,10 @@ func setupTheme() *huh.Theme {
 	return t
 }
 
-// Run は初回セットアップ兼システム常駐登録を行う
 func Run() error {
 	return runConfigFlow(true)
 }
 
-// Settings は dwyt settings コマンドから上限時間や通知等を変更する
 func Settings() error {
 	st, _ := storage.LoadState()
 	cfg, _ := config.Load()
@@ -247,7 +245,6 @@ func runConfigFlow(isInstall bool) error {
 	}
 	cfg.StrictExitLevel = 3
 
-	// dwyt settings で制限を緩める変更をする場合はブラウザ画像認証を要求
 	if !isInstall && isRelaxingRestriction(oldCfg, &cfg) {
 		fmt.Println("\n" + bold.Render(dict.SettingsRelaxPrompt))
 		ok, _ := challenge.VerifyWithBrowser(36, dict.ExitTypePrompt, dict)
@@ -419,13 +416,13 @@ func runSlowRemoval(dict i18n.Dict) error {
 	fmt.Println()
 	thresholds := []int{15, 38, 55, 72, 89, 99, 100}
 	delays := []time.Duration{
-		250 * time.Millisecond,
-		300 * time.Millisecond,
-		450 * time.Millisecond,
-		350 * time.Millisecond,
-		400 * time.Millisecond,
-		500 * time.Millisecond,
-		800 * time.Millisecond,
+		1200 * time.Millisecond,
+		1300 * time.Millisecond,
+		1500 * time.Millisecond,
+		1400 * time.Millisecond,
+		1600 * time.Millisecond,
+		2000 * time.Millisecond,
+		3000 * time.Millisecond,
 	}
 
 	pct := 0
@@ -438,28 +435,31 @@ func runSlowRemoval(dict i18n.Dict) error {
 			time.Sleep(delay)
 
 			switch pct {
-			case 38, 72:
-				time.Sleep(3 * time.Second)
+			case 15:
+				time.Sleep(8 * time.Second)
+			case 38:
+				time.Sleep(15 * time.Second)
+			case 55:
+				time.Sleep(12 * time.Second)
+			case 72:
+				time.Sleep(18 * time.Second)
 			case 89:
-				time.Sleep(4 * time.Second)
+				time.Sleep(25 * time.Second)
+			case 97:
+				time.Sleep(15 * time.Second)
 			case 99:
-				time.Sleep(5 * time.Second)
+				time.Sleep(40 * time.Second)
 			}
 		}
-
-		switch until {
-		case 15:
-			flagPath := filepath.Join(config.DataDir(), ".uninstalling")
-			_ = os.WriteFile(flagPath, []byte("1"), 0600)
-		case 55:
-			disableSystemdUnit()
-		case 72:
-			removeBinaries()
-		case 99:
-			_ = os.RemoveAll(config.ConfigDir())
-			_ = os.RemoveAll(config.DataDir())
-		}
 	}
+
+	// 100%に到達してから一括で実ファイルを削除する
+	flagPath := filepath.Join(config.DataDir(), ".uninstalling")
+	_ = os.WriteFile(flagPath, []byte("1"), 0600)
+	disableSystemdUnit()
+	removeBinaries()
+	_ = os.RemoveAll(config.ConfigDir())
+	_ = os.RemoveAll(config.DataDir())
 
 	fmt.Println("\n" + dict.UninstallDone)
 	return nil
