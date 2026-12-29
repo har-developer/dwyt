@@ -18,7 +18,7 @@ sudo pacman -S --needed go wayland wayland-protocols base-devel
 2. Clone the repository and move into the directory.
 
 ```bash
-git clone https://github.com/<your-username>/dwyt.git
+git clone https://github.com/har-developer/dwyt.git
 cd dwyt
 ```
 
