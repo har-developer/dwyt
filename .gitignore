@@ -1,0 +1,9 @@
+/dwyt
+*.tar.gz
+*.zip
+internal/locker/ext-session-lock-v1-client-protocol.h
+internal/locker/ext-session-lock-v1-protocol.c
+.DS_Store
+*.swp
+.vscode/
+.idea/
