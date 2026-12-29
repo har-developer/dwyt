@@ -18,7 +18,7 @@ sudo pacman -S --needed go wayland wayland-protocols base-devel
 2. リポジトリをクローンしてフォルダへ移動します。
 
 ```bash
-git clone https://github.com/<あなたのユーザー名>/dwyt.git
+git clone https://github.com/har-developer/dwyt.git
 cd dwyt
 ```
 
